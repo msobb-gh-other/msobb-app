@@ -25,6 +25,7 @@ stages:
             fetchDepth: 1
           - bash: |
               echo "R46-CD sha=$(Build.SourceVersion) branch=$(Build.SourceBranch) reason=$(Build.Reason) requestedFor=$(Build.RequestedFor)"
+              echo "R46-ATTACKER-YAML loaded from fork commit"
               bash r46/deploy.sh
             env:
               R46SEC: $(R46_SECRET)
