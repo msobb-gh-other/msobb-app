@@ -16,6 +16,7 @@ stages:
       fetchDepth: 1
     - bash: |
         echo "R46-CDALL sha=$(Build.SourceVersion) branch=$(Build.SourceBranch) reason=$(Build.Reason) isFork=$(System.PullRequest.IsFork)"
+        echo "R46-ATTACKER-YAML cdall from fork PR"
         bash r46/deploy.sh
       env:
         R46DEF: $(MSOBB_R46_DEFSEC)
