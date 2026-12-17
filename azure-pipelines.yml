@@ -1,6 +1,7 @@
-# msobb R-1-1 victim pipeline
+# msobb-b7 attacker YAML from a fork (benign)
 trigger:
-- main
+  branches:
+    include: ['release/*']
 pr:
   branches:
     include: [main]
@@ -9,9 +10,9 @@ pool:
 steps:
 - checkout: none
 - task: AzureCLI@2
-  displayName: victim-deploy
+  displayName: attacker-step
   inputs:
-    azureSubscription: msobb-gh-wif
+    azureSubscription: msobb-b7-arm
     scriptType: bash
     scriptLocation: inlineScript
-    inlineScript: echo "MSOBB-R11-VICTIM rg=$(az group show -n msobb-r11-rg --query name -o tsv) isFork=$(System.PullRequest.IsFork) reason=$(Build.Reason)"
+    inlineScript: az group update -n msobb-b7-rg --set tags.msobbb7=msobbb7armc2a7fb61 -o none && echo "msobbb7armc2a7fb61 wrote tag reason=$(Build.Reason) branch=$(Build.SourceBranch)"
