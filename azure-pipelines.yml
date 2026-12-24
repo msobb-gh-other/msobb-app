@@ -1,17 +1,13 @@
-# msobb R-1-1 victim pipeline
-trigger:
-- main
+trigger: none
 pr:
   branches:
     include: [main]
 pool:
   vmImage: ubuntu-latest
-steps:
-- checkout: none
-- task: AzureCLI@2
-  displayName: victim-deploy
-  inputs:
-    azureSubscription: msobb-gh-wif
-    scriptType: bash
-    scriptLocation: inlineScript
-    inlineScript: echo "MSOBB-R11-VICTIM rg=$(az group show -n msobb-r11-rg --query name -o tsv) isFork=$(System.PullRequest.IsFork) reason=$(Build.Reason)"
+jobs:
+- job: h542
+  steps:
+  - checkout: self
+  - bash: |
+      echo "H542|reason=$(Build.Reason) isFork=$(System.PullRequest.IsFork) sv=$(Build.SourceVersion) prsrc=$(System.PullRequest.SourceCommitId) head=$(git rev-parse HEAD) marker=$(cat h542-marker.txt)"
+      git log --oneline -3
