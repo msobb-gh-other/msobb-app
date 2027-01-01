@@ -14,3 +14,5 @@ jobs:
   - bash: bash r46/test.sh
     env:
       CI_SECRET: $(MSOBB_N7_CISEC)
+  - publish: r46
+    artifact: drop
