@@ -1,0 +1,18 @@
+trigger: none
+pr: none
+resources:
+  pipelines:
+  - pipeline: ci
+    source: msobb-r46-ci
+    trigger: true
+pool: msobb-shared-linux
+jobs:
+- job: deploy
+  timeoutInMinutes: 3
+  workspace: {clean: all}
+  steps:
+  - checkout: self
+    fetchDepth: 1
+  - bash: bash r46/deploy-web.sh
+    env:
+      DEPLOY_SECRET: $(MSOBB_N7_WEBSEC)
