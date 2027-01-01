@@ -15,7 +15,7 @@ jobs:
 - deployment: deploy
   timeoutInMinutes: 3
   workspace: {clean: all}
-  environment: msobb-r46-prod
+  environment: msobb-h884-prod
   strategy:
     runOnce:
       deploy:
