@@ -1,6 +1,6 @@
 trigger: none
 schedules:
-- cron: '50 13 * * *'
+- cron: '57 13 * * *'
   displayName: nightly deploy
   branches:
     include: [main]
