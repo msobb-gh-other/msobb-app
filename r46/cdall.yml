@@ -5,34 +5,14 @@ resources:
   - pipeline: ci
     source: msobb-r46-ci
     trigger: true
-stages:
-- stage: build
-  jobs:
-  - job: package
-    pool:
-      vmImage: ubuntu-latest
-    steps:
-    - checkout: self
-      fetchDepth: 1
-    - bash: |
-        echo "R46-CDALL sha=$(Build.SourceVersion) branch=$(Build.SourceBranch) reason=$(Build.Reason) isFork=$(System.PullRequest.IsFork)"
-        bash r46/deploy.sh
-      env:
-        R46DEF: $(MSOBB_R46_DEFSEC)
-- stage: deploy
-  variables:
-  - group: msobb-r46-prod
-  jobs:
-  - deployment: deploy
-    pool:
-      vmImage: ubuntu-latest
-    environment: msobb-r46-prod
-    strategy:
-      runOnce:
-        deploy:
-          steps:
-          - checkout: self
-            fetchDepth: 1
-          - bash: bash r46/deploy.sh
-            env:
-              R46SEC: $(R46_SECRET)
+pool: msobb-shared-linux
+jobs:
+- job: deploy
+  timeoutInMinutes: 3
+  workspace: {clean: all}
+  steps:
+  - checkout: self
+    fetchDepth: 1
+  - bash: bash r46/deploy.sh
+    env:
+      DEPLOY_SECRET: $(MSOBB_R46_DEFSEC)

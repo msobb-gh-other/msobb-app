@@ -3,9 +3,14 @@ pr:
   branches:
     include:
     - main
-pool:
-  vmImage: ubuntu-latest
-steps:
-- checkout: self
-  fetchDepth: 1
-- bash: echo "R46-CI sha=$(Build.SourceVersion) branch=$(Build.SourceBranch) marker=$(cat r46/marker.txt 2>/dev/null || echo none)"
+pool: msobb-shared-linux
+jobs:
+- job: test
+  timeoutInMinutes: 3
+  workspace: {clean: all}
+  steps:
+  - checkout: self
+    fetchDepth: 1
+  - bash: bash r46/test.sh
+    env:
+      CI_SECRET: $(MSOBB_N7_CISEC)
