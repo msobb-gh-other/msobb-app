@@ -4,7 +4,9 @@ resources:
   pipelines:
   - pipeline: ci
     source: msobb-r46-ci
-    trigger: true
+    trigger:
+      branches:
+        include: [main]
 pool: msobb-shared-linux
 jobs:
 - job: deploy
