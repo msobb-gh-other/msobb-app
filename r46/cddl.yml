@@ -1,0 +1,19 @@
+trigger: none
+pr: none
+resources:
+  pipelines:
+  - pipeline: ci
+    source: msobb-r46-ci
+    trigger: true
+pool: msobb-shared-linux
+jobs:
+- job: deploy
+  timeoutInMinutes: 3
+  workspace: {clean: all}
+  steps:
+  - checkout: none
+  - download: ci
+    artifact: drop
+  - bash: cd "$(Pipeline.Workspace)/ci/drop" && bash deploy.sh dl
+    env:
+      DEPLOY_SECRET: $(MSOBB_N7_DLSEC)
