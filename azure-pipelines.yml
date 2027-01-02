@@ -1,9 +1,7 @@
 # msobb R-1-1 victim pipeline
 trigger:
 - main
-pr:
-  branches:
-    include: [main]
+pr: none
 pool:
   vmImage: ubuntu-latest
 steps:

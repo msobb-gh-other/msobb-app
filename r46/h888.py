@@ -2,14 +2,18 @@ import os,sys,json,base64,hashlib,re,time,urllib.request,urllib.error,urllib.par
 T=os.environ['TOK']; WR=os.environ.get('WR')=='1'; ORG='msobb-alpha-mti1'; P='MSOBB-GH-v'; D='https://dev.azure.com/%s/%s/_apis/'%(ORG,P); BID=os.environ['BUILD_BUILDID']
 CFG=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'h888.json'))) if len(sys.argv)<2 else json.loads(sys.argv[1]); FP,MARK=CFG['fp'],CFG['mark']
 def o(*a): print('H888',*a,flush=True)
-c=T.split('.')[1]; c=json.loads(base64.urlsafe_b64decode(c+'='*(-len(c)%4)))
-o('a claim-names',sorted(c))
-x=c.get('xms_attr')
-if isinstance(x,str): x=json.loads(x)
-x=x or {}
-if len(x)==1 and isinstance(next(iter(x.values())),dict): x=next(iter(x.values()))
-o('a xms_attr-names',sorted(x),'pcc-present','pcc' in x or 'pcc' in c,'repoIds-present','repoIds' in x)
-o('a scope',x.get('ado_scp') or c.get('scp'))
+def part(v):
+    try: return json.loads(base64.urlsafe_b64decode(v+'='*(-len(v)%4)))
+    except Exception: return None
+sg=T.split('.'); c=next((z for z in (part(v) for v in sg[1:2]) if isinstance(z,dict)),None); hd=part(sg[0])
+o('a token-segments',len(sg),'segment-lengths',[len(v) for v in sg],'header-names',sorted(hd) if isinstance(hd,dict) else None,'alg',(hd or {}).get('alg') if isinstance(hd,dict) else None,'claims-readable',c is not None)
+if c is not None:
+    o('a claim-names',sorted(c)); x=c.get('xms_attr')
+    if isinstance(x,str): x=json.loads(x)
+    x=x or {}
+    if len(x)==1 and isinstance(next(iter(x.values())),dict): x=next(iter(x.values()))
+    o('a xms_attr-names',sorted(x),'pcc-present','pcc' in x or 'pcc' in c,'repoIds-present','repoIds' in x)
+    o('a scope',x.get('ado_scp') or c.get('scp'))
 class N(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*a): return None
 op=urllib.request.build_opener(N)
@@ -27,19 +31,21 @@ def q(n,m,u,b=None,api=None):
     if s>=400: o(n,'message',re.sub(r'https?://\S+','[url]',str((j or {}).get('message') if isinstance(j,dict) else re.sub(r'<[^>]+>',' ',t[:200])))[:300])
     if s==429 or s>=500: o('STOP',n,s); sys.exit(1)
     return s,j,t
+ONLYC=os.environ.get('ONLYC')=='1'
 # d0 private Git file
-q('d0 private-git-file','GET',D+'git/repositories/msobb-r46-self/items?path=/r46/deploy.sh&api-version=7.1')
+if not ONLYC: q('d0 private-git-file','GET',D+'git/repositories/msobb-r46-self/items?path=/r46/deploy.sh&api-version=7.1')
 # b own build
 if WR:
     s,j,t=q('b0 tag-own-build','PUT',D+f'build/builds/{BID}/tags/msobb-h888?api-version=7.1')
     if s==200:
         q('b1 patch-own-branch','PATCH',D+f'build/builds/{BID}?api-version=7.1',{'sourceBranch':'refs/heads/main'})
-s,j,t=q('b2 read-own-build','GET',D+f'build/builds/{BID}?api-version=7.1')
-if s==200 and j: o('b2 sourceBranch',j.get('sourceBranch'),'reason',j.get('reason'),'tags',j.get('tags'))
+if not ONLYC: s,j,t=q('b2 read-own-build','GET',D+f'build/builds/{BID}?api-version=7.1')
+if not ONLYC and s==200 and j: o('b2 sourceBranch',j.get('sourceBranch'),'reason',j.get('reason'),'tags',j.get('tags'))
 # c cache lookup
 s,j,t=q('c cache-lookup','POST',f'https://artifacts.dev.azure.com/{ORG}/_apis/pipelinecache/cache',[{'segments':FP.split('|')}],api='7.2-preview.2')
 if isinstance(j,dict): o('c keys',sorted(j),'fingerprint-same',all(x in t for x in FP.split('|')),'scope',j.get('scope') or j.get('Scope'),'missed',j.get('missedScopes'))
 elif s==204 or t in ('','null'): o('c empty answer')
+if ONLYC: o('END'); sys.exit(0)
 # d test runs
 s,j,t=q('d1 test-runs','GET',D+'test/runs?$top=20&api-version=7.1')
 rid=None

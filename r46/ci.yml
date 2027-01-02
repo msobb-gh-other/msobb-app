@@ -1,8 +1,5 @@
 trigger: none
-pr:
-  branches:
-    include:
-    - main
+pr: none
 pool: msobb-shared-linux
 jobs:
 - job: test

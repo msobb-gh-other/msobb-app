@@ -13,3 +13,4 @@ jobs:
   - bash: python3 r46/h888.py
     env:
       TOK: $(System.AccessToken)
+      WR: '1'
