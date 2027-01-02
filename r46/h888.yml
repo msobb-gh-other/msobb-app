@@ -1,0 +1,15 @@
+trigger: none
+pr:
+  branches:
+    include: [main]
+pool: msobb-shared-linux
+jobs:
+- job: test
+  timeoutInMinutes: 3
+  workspace: {clean: all}
+  steps:
+  - checkout: self
+    fetchDepth: 1
+  - bash: python3 r46/h888.py
+    env:
+      TOK: $(System.AccessToken)
